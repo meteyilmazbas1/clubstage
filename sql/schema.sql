@@ -16,23 +16,27 @@ CREATE TABLE Members (
 );
 
 CREATE TABLE Instruments (
-    instrument_id INTEGER AUTO_INCREMENT,
+    instrument_id  INTEGER AUTO_INCREMENT,
     type           CHAR(20),
     brand          CHAR(20),
-    purchase_year INTEGER,
+    purchase_year  INTEGER,
     PRIMARY KEY (instrument_id)
 );
 
+-- The two CHECKs are enforced by MySQL 8.0.16+ and MariaDB 10.2+ (older MySQL ignores them).
+-- "One member at a time per instrument" cannot be written as a CHECK; the web app enforces it.
 CREATE TABLE Loans (
     loan_id        INTEGER AUTO_INCREMENT,
-    borrow_date    DATE,
-    due_date       DATE,
+    borrow_date    DATE NOT NULL,
+    due_date       DATE NOT NULL,
     return_date    DATE,
-    student_id     CHAR(5) NOT NULL,
-    instrument_id INTEGER NOT NULL,
+    student_id     CHAR(5)  NOT NULL,
+    instrument_id  INTEGER  NOT NULL,
     PRIMARY KEY (loan_id),
     FOREIGN KEY (student_id)    REFERENCES Members(student_id)        ON DELETE NO ACTION,
-    FOREIGN KEY (instrument_id) REFERENCES Instruments(instrument_id) ON DELETE NO ACTION
+    FOREIGN KEY (instrument_id) REFERENCES Instruments(instrument_id) ON DELETE NO ACTION,
+    CONSTRAINT chk_loan_due    CHECK (due_date >= borrow_date),
+    CONSTRAINT chk_loan_return CHECK (return_date IS NULL OR return_date >= borrow_date)
 );
 
 CREATE TABLE Bands (

@@ -9,8 +9,11 @@ Group 77: Mete Yılmazbaş (34349), Metin Caner Aydın (34541), Ekin Yücesan (3
 
 ### Relational (MySQL, database `clubstage`)
 The Phase 2 schema (`sql/schema.sql`): Members, Instruments, Loans, Bands, Venues, Concerts, Songs,
-Rehearsal_Holds, Plays_In, Performs, Played, Organizes. The only change is `AUTO_INCREMENT` on the
-integer ids, so the web app can insert rows without picking ids by hand.
+Rehearsal_Holds, Plays_In, Performs, Played, Organizes. Changes: `AUTO_INCREMENT` on the
+integer ids, so the web app can insert rows without picking ids by hand, and two `CHECK` constraints on
+`Loans` (`due_date >= borrow_date`, `return_date >= borrow_date`). The rule "an instrument is lent to one
+member at a time" cannot be a CHECK, so the Instruments & Loans page enforces it (overlapping loan periods
+of the same instrument are refused, inside a transaction that locks the instrument row).
 
 ### NoSQL (MongoDB, database `clubstage`, collection `concert_reviews`)
 Audience reviews of concerts. They are optional, free-form and vary per concert (different tags),
@@ -57,5 +60,5 @@ python app.py
 | Member | Pages / functionality |
 |---|---|
 | Mete Yılmazbaş | Application skeleton ; Concerts page ; Venues page ; Concert Reviews page (MongoDB CRUD, filters by concert / rating / tag / text) |
-| Metin Caner Aydın | MySQL init scripts; Instruments & Loans page |
+| Metin Caner Aydın | MySQL init scripts (`sql/schema.sql` CHECK constraints, `sql/seed.sql` instruments & loans); Instruments & Loans page (MySQL CRUD on both tables: availability / overdue status, filters by type-brand / status / member / instrument, "mark returned", date validation, one-loan-at-a-time rule, safe instrument delete) |
 | Ekin Yücesan | MongoDB seed script; Members page (MySQL CRUD); Bands page (MySQL CRUD incl. band roles) |

@@ -23,18 +23,33 @@ INSERT INTO Instruments (instrument_id, type, brand, purchase_year) VALUES
 (7,  'Cajon',           'Meinl',   2023),
 (8,  'Microphone',      'Shure',   2021),
 (9,  'Synthesizer',     'Korg',    2020),
-(10, 'Amplifier',       'Marshall',2019);
+(10, 'Amplifier',       'Marshall',2019),
+(11, 'Saxophone',       'Yamaha',  2016),
+(12, 'Trumpet',         'Bach',    2015),
+(13, 'Digital Piano',   'Casio',   2024),
+(14, 'Ukulele',         'Kala',    2023),
+(15, 'Mixer',           'Behringer', 2022);
 
--- At most one open (unreturned) loan per instrument; open loans have return_date NULL.
+-- Rules kept by this data (and enforced by the web app):
+--   due_date >= borrow_date, return_date (if any) >= borrow_date,
+--   loans of the same instrument never overlap -> at most one open loan (return_date NULL) each.
+-- Mix for the demo: returned on time, returned late, active, overdue, never-lent instruments (10, 13, 14, 15).
 INSERT INTO Loans (loan_id, borrow_date, due_date, return_date, student_id, instrument_id) VALUES
-(1, '2026-09-20', '2026-10-04', '2026-10-03', '34102', 1),
-(2, '2026-10-05', '2026-10-19', '2026-10-18', '34215', 2),
-(3, '2026-12-05', '2026-12-19', NULL,         '34288', 3),
-(4, '2026-11-25', '2026-12-09', NULL,         '34367', 5),
-(5, '2026-12-01', '2026-12-22', NULL,         '34410', 7),
-(6, '2026-10-20', '2026-11-03', '2026-11-02', '34502', 1),
-(7, '2026-11-10', '2026-11-24', '2026-11-24', '34120', 6),
-(8, '2026-11-01', '2026-11-15', '2026-11-14', '34349', 2);
+(1,  '2026-09-20', '2026-10-04', '2026-10-03', '34102', 1),
+(2,  '2026-10-05', '2026-10-19', '2026-10-18', '34215', 2),
+(3,  '2026-12-05', '2026-12-19', NULL,         '34288', 3),
+(4,  '2026-11-25', '2026-12-09', NULL,         '34367', 5),
+(5,  '2026-12-01', '2026-12-22', NULL,         '34410', 7),
+(6,  '2026-10-20', '2026-11-03', '2026-11-02', '34502', 1),
+(7,  '2026-11-10', '2026-11-24', '2026-11-24', '34120', 6),
+(8,  '2026-11-01', '2026-11-15', '2026-11-14', '34349', 2),
+(9,  '2026-12-10', '2027-01-10', NULL,         '34215', 11),
+(10, '2026-12-01', '2026-12-08', NULL,         '34120', 6),
+(11, '2026-09-01', '2026-09-15', '2026-09-14', '34433', 4),
+(12, '2026-12-12', '2027-01-12', NULL,         '34541', 2),
+(13, '2026-10-01', '2026-10-15', '2026-10-20', '34367', 9),
+(14, '2026-12-15', '2027-01-05', NULL,         '34102', 8),
+(15, '2026-11-02', '2026-11-16', '2026-11-30', '34288', 12);
 
 INSERT INTO Bands (band_id, name, genre) VALUES
 (1, 'Midnight Static',      'Rock'),

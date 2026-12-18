@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Instruments & Loans{% endblock %}
+
+{% macro instrument_fields(prefix) %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-type">Type</label>
+    <input class="form-control" id="{{ prefix }}-type" name="type" required minlength="2" maxlength="20" placeholder="e.g. Electric Guitar">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-brand">Brand</label>
+    <input class="form-control" id="{{ prefix }}-brand" name="brand" required minlength="2" maxlength="20" placeholder="e.g. Fender">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-year">Purchase year</label>
+    <input class="form-control" type="number" id="{{ prefix }}-year" name="purchase_year" required min="{{ min_year }}" max="{{ today.year }}">
+  </div>
+{% endmacro %}
+
+{% macro loan_fields(prefix) %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-member">Member</label>
+    <select class="form-select" id="{{ prefix }}-member" name="student_id" required>
+      <option value="">Select a member…</option>
+      {% for m in members %}<option value="{{ m.student_id }}">{{ m.name }} ({{ m.student_id }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-instrument">Instrument</label>
+    <select class="form-select" id="{{ prefix }}-instrument" name="instrument_id" required>
+      <option value="">Select an instrument…</option>
+      {% for i in all_instruments %}<option value="{{ i.instrument_id }}">#{{ i.instrument_id }} · {{ i.brand }} {{ i.type }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="row g-2">
+    <div class="col-6 mb-3">
+      <label class="form-label" for="{{ prefix }}-borrow">Borrow date</label>
+      <input class="form-control" type="date" id="{{ prefix }}-borrow" name="borrow_date" required>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label" for="{{ prefix }}-due">Due date</label>
+      <input class="form-control" type="date" id="{{ prefix }}-due" name="due_date" required>
+    </div>
+  </div>
+  <div class="mb-1">
+    <label class="form-label" for="{{ prefix }}-return">Return date <span class="text-muted small">(optional)</span></label>
+    <input class="form-control" type="date" id="{{ prefix }}-return" name="return_date" max="{{ today.isoformat() }}">
+    <div class="form-text">Leave empty while the instrument is still with the member.</div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<style>
+  .il-tabs .nav-link { color: var(--cs-purple); }
+  .il-tabs .nav-link.active { color: var(--cs-ink); font-weight: 600; }
+</style>
+<div class="page-head">
+  <div>
+    <h1>Instruments &amp; Loans</h1>
+    {% if stats %}
+    <p class="sub">{{ stats.instruments }} instruments · {{ stats.active }} on loan now ·
+      <span class="{{ 'text-danger fw-semibold' if stats.overdue }}">{{ stats.overdue }} overdue</span></p>
+    {% endif %}
+  </div>
+  {% if tab == 'instruments' %}
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addInstrumentModal"><i class="bi bi-plus-lg"></i> New instrument</button>
+  {% else %}
+  <button class="btn btn-primary" id="btnNewLoan"><i class="bi bi-plus-lg"></i> New loan</button>
+  {% endif %}
+</div>
+
+<ul class="nav nav-tabs il-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'instruments' }}" href="{{ url_for('instruments_loans.index', tab='instruments') }}"><i class="bi bi-speaker"></i> Instruments</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'loans' }}" href="{{ url_for('instruments_loans.index', tab='loans') }}"><i class="bi bi-arrow-left-right"></i> Loans</a></li>
+</ul>
+
+{% if tab == 'instruments' %}
+<!-- ============================ INSTRUMENTS ============================ -->
+<form class="card card-body mb-3" method="get">
+  <input type="hidden" name="tab" value="instruments">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small">Search type or brand</label>
+      <input class="form-control" name="iq" value="{{ filters.iq }}" placeholder="e.g. guitar, Yamaha">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small">Status</label>
+      <select class="form-select" name="istatus">
+        <option value="">All instruments</option>
+        <option value="available" {{ 'selected' if filters.istatus == 'available' }}>Available</option>
+        <option value="on_loan" {{ 'selected' if filters.istatus == 'on_loan' }}>On loan</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('instruments_loans.index', tab='instruments') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Instrument</th><th>Brand</th><th>Purchased</th><th>Status</th><th>Loans</th><th></th></tr></thead>
+    <tbody>
+    {% for i in instruments %}
+      <tr>
+        <td class="text-muted">{{ i.instrument_id }}</td>
+        <td><strong>{{ i.type }}</strong></td>
+        <td>{{ i.brand }}</td>
+        <td>{{ i.purchase_year }}</td>
+        <td>
+          {% if i.open_loan_id %}
+            {% if i.open_due < today %}
+              <span class="badge bg-danger-subtle text-danger-emphasis">Overdue</span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning-emphasis">On loan</span>
+            {% endif %}
+            <div class="small text-muted">{{ i.holder }} · due {{ i.open_due.strftime('%d %b') }}</div>
+          {% else %}
+            <span class="badge bg-success-subtle text-success-emphasis">Available</span>
+          {% endif %}
+        </td>
+        <td><a class="link-secondary" href="{{ url_for('instruments_loans.index', tab='loans', linstrument=i.instrument_id) }}">{{ i.loan_count }}</a></td>
+        <td class="table-actions">
+          <button class="btn btn-sm btn-outline-primary btn-edit-instrument"
+                  data-action="{{ url_for('instruments_loans.edit_instrument', instrument_id=i.instrument_id) }}"
+                  data-type="{{ i.type }}" data-brand="{{ i.brand }}" data-year="{{ i.purchase_year }}">
+            <i class="bi bi-pencil"></i> Edit</button>
+          <button class="btn btn-sm btn-outline-danger btn-delete"
+                  data-action="{{ url_for('instruments_loans.delete_instrument', instrument_id=i.instrument_id) }}"
+                  data-name="{{ i.brand }} {{ i.type }} (#{{ i.instrument_id }})">
+            <i class="bi bi-trash"></i> Delete</button>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-muted p-4">No instruments match your filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% else %}
+<!-- ============================ LOANS ============================ -->
+<form class="card card-body mb-3" method="get">
+  <input type="hidden" name="tab" value="loans">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small">Status</label>
+      <select class="form-select" name="lstatus">
+        <option value="">All loans</option>
+        <option value="active" {{ 'selected' if filters.lstatus == 'active' }}>Active (not returned)</option>
+        <option value="overdue" {{ 'selected' if filters.lstatus == 'overdue' }}>Overdue</option>
+        <option value="returned" {{ 'selected' if filters.lstatus == 'returned' }}>Returned</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Member</label>
+      <select class="form-select" name="lmember">
+        <option value="">All members</option>
+        {% for m in members %}<option value="{{ m.student_id }}" {{ 'selected' if filters.lmember == m.student_id }}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Instrument</label>
+      <select class="form-select" name="linstrument">
+        <option value="">All instruments</option>
+        {% for i in all_instruments %}<option value="{{ i.instrument_id }}" {{ 'selected' if filters.linstrument == i.instrument_id|string }}>#{{ i.instrument_id }} · {{ i.brand }} {{ i.type }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('instruments_loans.index', tab='loans') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Instrument</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for l in loans %}
+      <tr>
+        <td class="text-muted">{{ l.loan_id }}</td>
+        <td><strong>{{ l.brand }} {{ l.type }}</strong> <span class="text-muted small">#{{ l.instrument_id }}</span></td>
+        <td>{{ l.member }} <span class="text-muted small">{{ l.student_id }}</span></td>
+        <td class="text-nowrap">{{ l.borrow_date.strftime('%d %b %Y') }}</td>
+        <td class="text-nowrap">{{ l.due_date.strftime('%d %b %Y') }}</td>
+        <td class="text-nowrap">{{ l.return_date.strftime('%d %b %Y') if l.return_date else '—' }}</td>
+        <td>
+          {% if l.return_date %}
+            {% if l.return_date > l.due_date %}
+              <span class="badge badge-past">Returned late</span>
+            {% else %}
+              <span class="badge badge-past">Returned</span>
+            {% endif %}
+          {% elif l.due_date < today %}
+            <span class="badge bg-danger-subtle text-danger-emphasis">Overdue · {{ (today - l.due_date).days }}d</span>
+          {% else %}
+            <span class="badge badge-upcoming">Active</span>
+          {% endif %}
+        </td>
+        <td class="table-actions">
+          {% if not l.return_date %}
+          <form method="post" class="d-inline" action="{{ url_for('instruments_loans.return_loan', loan_id=l.loan_id) }}">
+            <button class="btn btn-sm btn-outline-success" title="Set return date to today"><i class="bi bi-box-arrow-in-down"></i> Returned</button>
+          </form>
+          {% endif %}
+          <button class="btn btn-sm btn-outline-primary btn-edit-loan"
+                  data-action="{{ url_for('instruments_loans.edit_loan', loan_id=l.loan_id) }}"
+                  data-member="{{ l.student_id }}" data-instrument="{{ l.instrument_id }}"
+                  data-borrow="{{ l.borrow_date.isoformat() }}" data-due="{{ l.due_date.isoformat() }}"
+                  data-return="{{ l.return_date.isoformat() if l.return_date else '' }}">
+            <i class="bi bi-pencil"></i> Edit</button>
+          <button class="btn btn-sm btn-outline-danger btn-delete"
+                  data-action="{{ url_for('instruments_loans.delete_loan', loan_id=l.loan_id) }}"
+                  data-name="loan #{{ l.loan_id }} ({{ l.brand }} {{ l.type }} → {{ l.member }})">
+            <i class="bi bi-trash"></i> Delete</button>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-muted p-4">No loans match your filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endif %}
+
+<!-- Instrument modals -->
+<div class="modal fade" id="addInstrumentModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{{ url_for('instruments_loans.add_instrument') }}">
+    <div class="modal-header"><h5 class="modal-title">New instrument</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ instrument_fields('ai') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add instrument</button></div>
+  </form>
+</div></div>
+<div class="modal fade" id="editInstrumentModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" id="editInstrumentForm">
+    <div class="modal-header"><h5 class="modal-title">Edit instrument</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ instrument_fields('ei') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+  </form>
+</div></div>
+
+<!-- Loan modals -->
+<div class="modal fade" id="addLoanModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content loan-form" method="post" action="{{ url_for('instruments_loans.add_loan') }}">
+    <div class="modal-header"><h5 class="modal-title">New loan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ loan_fields('al') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add loan</button></div>
+  </form>
+</div></div>
+<div class="modal fade" id="editLoanModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content loan-form" method="post" id="editLoanForm">
+    <div class="modal-header"><h5 class="modal-title">Edit loan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ loan_fields('el') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+  </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const $ = id => document.getElementById(id);
+  const show = id => new bootstrap.Modal($(id)).show();
+  const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);  // local date
+
+  document.querySelectorAll('.btn-edit-instrument').forEach(btn => btn.addEventListener('click', () => {
+    $('editInstrumentForm').action = btn.dataset.action;
+    $('ei-type').value = btn.dataset.type;
+    $('ei-brand').value = btn.dataset.brand;
+    $('ei-year').value = btn.dataset.year;
+    show('editInstrumentModal');
+  }));
+
+  const newLoan = $('btnNewLoan');
+  if (newLoan) newLoan.addEventListener('click', () => {
+    const today = new Date(), due = new Date();
+    due.setDate(today.getDate() + 14);          // default loan period: two weeks
+    $('al-borrow').value = iso(today);
+    $('al-due').value = iso(due);
+    show('addLoanModal');
+  });
+
+  document.querySelectorAll('.btn-edit-loan').forEach(btn => btn.addEventListener('click', () => {
+    $('editLoanForm').action = btn.dataset.action;
+    $('el-member').value = btn.dataset.member;
+    $('el-instrument').value = btn.dataset.instrument;
+    $('el-borrow').value = btn.dataset.borrow;
+    $('el-due').value = btn.dataset.due;
+    $('el-return').value = btn.dataset.return;
+    show('editLoanModal');
+  }));
+
+  // Client-side date check (the server checks again): due/return must not be before borrow.
+  document.querySelectorAll('.loan-form').forEach(form => form.addEventListener('submit', e => {
+    const b = form.querySelector('[name=borrow_date]').value;
+    const d = form.querySelector('[name=due_date]');
+    const r = form.querySelector('[name=return_date]');
+    d.setCustomValidity(b && d.value && d.value < b ? 'Due date cannot be before the borrow date.' : '');
+    r.setCustomValidity(b && r.value && r.value < b ? 'Return date cannot be before the borrow date.' : '');
+    if (!form.reportValidity()) e.preventDefault();
+  }));
+  document.querySelectorAll('.loan-form input[type=date]').forEach(i =>
+    i.addEventListener('input', () => i.form.querySelectorAll('input').forEach(x => x.setCustomValidity(''))));
+</script>
+{% endblock %}
