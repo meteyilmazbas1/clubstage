@@ -1,7 +1,7 @@
 # ClubStage – Part 1 (MongoDB Web Application)
 
-Campus Music Club Instrument and Concert Management. Web interface over the relational
-database (MySQL) from Phase 2 plus a small NoSQL component.
+Campus Music Club Instrument and Concert Management (CS 306). Web interface over the relational
+database (MySQL) from Phase 2 plus a small NoSQL component (MongoDB).
 
 Group 77: Mete Yılmazbaş (34349), Metin Caner Aydın (34541), Ekin Yücesan (34433)
 
@@ -22,13 +22,13 @@ so a document store fits better than another relational table.
 ```json
 {
   "_id": "ObjectId",
-  "concert_id": 1,              
-  "student_id": "34102",        
-  "rating": 5,                  
-  "comment": "…",               
-  "tags": ["sound", "energy"],  
+  "concert_id": 1,              // int  -> MySQL Concerts.concert_id
+  "student_id": "34102",        // str  -> MySQL Members.student_id
+  "rating": 5,                  // int 1..5
+  "comment": "…",               // str 5..500 chars
+  "tags": ["sound", "energy"],  // array of str (max 5)
   "created_at": "ISODate",
-  "updated_at": "ISODate"       
+  "updated_at": "ISODate"       // only after an edit
 }
 ```
 Indexes: `concert_id`, `tags`, `created_at`. The ids are validated against MySQL before every
@@ -47,13 +47,18 @@ Requirements: Python 3.10+, MySQL 8 (or MariaDB), MongoDB (local or Atlas).
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env        
-python init_db.py           
-python app.py
+cp .env.example .env        # fill in your own MySQL / MongoDB settings
+python init_db.py           # creates + fills BOTH databases (drops existing clubstage data!)
+python app.py               # open http://127.0.0.1:5000
 ```
 `init_db.py` runs `sql/schema.sql`, `sql/seed.sql` and `nosql/seed_mongo.py` (data in
 `nosql/concert_reviews.json`). To load manually instead:
 `mysql -u root -p < sql/schema.sql && mysql -u root -p < sql/seed.sql` and `python -m nosql.seed_mongo`.
+
+Student ids are defined once at the top of `sql/seed.sql` (`SET @id_... = '...'`); the loans, band roles
+and organizer rows use those variables. MongoDB has no foreign keys, so if an id is changed there it must
+also be changed in `nosql/concert_reviews.json` (`init_db.py` prints a warning for reviews that point to a
+missing member or concert).
 
 ## 4. Individual contributions
 
@@ -62,3 +67,11 @@ python app.py
 | Mete Yılmazbaş | Application skeleton ; Concerts page ; Venues page ; Concert Reviews page (MongoDB CRUD, filters by concert / rating / tag / text) |
 | Metin Caner Aydın | MySQL init scripts (`sql/schema.sql` CHECK constraints, `sql/seed.sql` instruments & loans); Instruments & Loans page (MySQL CRUD on both tables: availability / overdue status, filters by type-brand / status / member / instrument, "mark returned", date validation, one-loan-at-a-time rule, safe instrument delete) |
 | Ekin Yücesan | MongoDB seed script; Members page (MySQL CRUD); Bands page (MySQL CRUD incl. band roles) |
+
+(Update this table to match what each person actually implemented.)
+
+## 5. Validation and error handling
+Server-side checks on every form (required fields, lengths, dates, ranges, existing ids) plus HTML5
+checks in the browser. Success/error messages are shown as flash alerts, every delete asks for
+confirmation, and database errors (e.g. deleting a venue that still has concerts) become readable
+messages instead of crashes.

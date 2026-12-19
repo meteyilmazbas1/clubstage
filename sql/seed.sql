@@ -1,17 +1,28 @@
 -- Sample data for ClubStage (all names/emails besides the group members are fictional).
 USE clubstage;
 
+-- ---------------------------------------------------------------------------------------------
+-- Student ids are defined ONCE, here. Every table below refers to the @id_... variables, so
+-- changing a member's id only needs a change on this SET line (keep ids 5 characters: CHAR(5)).
+-- Also update the same id in nosql/concert_reviews.json (MongoDB has no foreign keys);
+-- `python init_db.py` prints a warning if a review still points to an id that does not exist.
+-- (Variables live as long as the connection: run this whole file in one go, e.g. init_db.py.)
+-- ---------------------------------------------------------------------------------------------
+SET @id_mete   = '34349', @id_metin = '34541', @id_ekin  = '34433', @id_deniz = '34102',
+    @id_zeynep = '34215', @id_can   = '34288', @id_elif  = '34367', @id_burak = '34410',
+    @id_selin  = '34502', @id_mert  = '34120';
+
 INSERT INTO Members (student_id, name, email, department, join_date) VALUES
-('34349', 'Mete Yılmazbaş',     'mete.y@example.edu',     'Computer Engineering',   '2024-10-02'),
-('34541', 'Metin Caner Aydın',  'metin.a@example.edu',    'Computer Engineering',   '2024-10-02'),
-('34433', 'Ekin Yücesan',       'ekin.y@example.edu',     'Computer Engineering',   '2024-10-09'),
-('34102', 'Deniz Kaya',         'deniz.k@example.edu',    'Industrial Engineering', '2024-09-25'),
-('34215', 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biology',      '2024-10-11'),
-('34288', 'Can Demir',          'can.d@example.edu',      'Electronics Engineering','2024-10-15'),
-('34367', 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts',            '2024-11-03'),
-('34410', 'Burak Öztürk',       'burak.o@example.edu',    'Management',             '2024-11-20'),
-('34502', 'Selin Aksoy',        'selin.a@example.edu',    'Psychology',             '2025-02-10'),
-('34120', 'Mert Çelik',         'mert.c@example.edu',     'Mechatronics',           '2025-02-17');
+(@id_mete, 'Mete Yılmazbaş',     'mete.y@example.edu',     'Computer Engineering',   '2024-10-02'),
+(@id_metin, 'Metin Caner Aydın',  'metin.a@example.edu',    'Computer Engineering',   '2024-10-02'),
+(@id_ekin, 'Ekin Yücesan',       'ekin.y@example.edu',     'Computer Engineering',   '2024-10-09'),
+(@id_deniz, 'Deniz Kaya',         'deniz.k@example.edu',    'Industrial Engineering', '2024-09-25'),
+(@id_zeynep, 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biology',      '2024-10-11'),
+(@id_can, 'Can Demir',          'can.d@example.edu',      'Electronics Engineering','2024-10-15'),
+(@id_elif, 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts',            '2024-11-03'),
+(@id_burak, 'Burak Öztürk',       'burak.o@example.edu',    'Management',             '2024-11-20'),
+(@id_selin, 'Selin Aksoy',        'selin.a@example.edu',    'Psychology',             '2025-02-10'),
+(@id_mert, 'Mert Çelik',         'mert.c@example.edu',     'Mechatronics',           '2025-02-17');
 
 INSERT INTO Instruments (instrument_id, type, brand, purchase_year) VALUES
 (1,  'Acoustic Guitar', 'Yamaha',  2019),
@@ -35,21 +46,21 @@ INSERT INTO Instruments (instrument_id, type, brand, purchase_year) VALUES
 --   loans of the same instrument never overlap -> at most one open loan (return_date NULL) each.
 -- Mix for the demo: returned on time, returned late, active, overdue, never-lent instruments (10, 13, 14, 15).
 INSERT INTO Loans (loan_id, borrow_date, due_date, return_date, student_id, instrument_id) VALUES
-(1,  '2026-09-20', '2026-10-04', '2026-10-03', '34102', 1),
-(2,  '2026-10-05', '2026-10-19', '2026-10-18', '34215', 2),
-(3,  '2026-12-05', '2026-12-19', NULL,         '34288', 3),
-(4,  '2026-11-25', '2026-12-09', NULL,         '34367', 5),
-(5,  '2026-12-01', '2026-12-22', NULL,         '34410', 7),
-(6,  '2026-10-20', '2026-11-03', '2026-11-02', '34502', 1),
-(7,  '2026-11-10', '2026-11-24', '2026-11-24', '34120', 6),
-(8,  '2026-11-01', '2026-11-15', '2026-11-14', '34349', 2),
-(9,  '2026-12-10', '2027-01-10', NULL,         '34215', 11),
-(10, '2026-12-01', '2026-12-08', NULL,         '34120', 6),
-(11, '2026-09-01', '2026-09-15', '2026-09-14', '34433', 4),
-(12, '2026-12-12', '2027-01-12', NULL,         '34541', 2),
-(13, '2026-10-01', '2026-10-15', '2026-10-20', '34367', 9),
-(14, '2026-12-15', '2027-01-05', NULL,         '34102', 8),
-(15, '2026-11-02', '2026-11-16', '2026-11-30', '34288', 12);
+(1,  '2026-09-20', '2026-10-04', '2026-10-03', @id_deniz, 1),
+(2,  '2026-10-05', '2026-10-19', '2026-10-18', @id_zeynep, 2),
+(3,  '2026-12-05', '2026-12-19', NULL,         @id_can, 3),
+(4,  '2026-11-25', '2026-12-09', NULL,         @id_elif, 5),
+(5,  '2026-12-01', '2026-12-22', NULL,         @id_burak, 7),
+(6,  '2026-10-20', '2026-11-03', '2026-11-02', @id_selin, 1),
+(7,  '2026-11-10', '2026-11-24', '2026-11-24', @id_mert, 6),
+(8,  '2026-11-01', '2026-11-15', '2026-11-14', @id_mete, 2),
+(9,  '2026-12-10', '2027-01-10', NULL,         @id_zeynep, 11),
+(10, '2026-12-01', '2026-12-08', NULL,         @id_mert, 6),
+(11, '2026-09-01', '2026-09-15', '2026-09-14', @id_ekin, 4),
+(12, '2026-12-12', '2027-01-12', NULL,         @id_metin, 2),
+(13, '2026-10-01', '2026-10-15', '2026-10-20', @id_elif, 9),
+(14, '2026-12-15', '2027-01-05', NULL,         @id_deniz, 8),
+(15, '2026-11-02', '2026-11-16', '2026-11-30', @id_can, 12);
 
 INSERT INTO Bands (band_id, name, genre) VALUES
 (1, 'Midnight Static',      'Rock'),
@@ -91,17 +102,17 @@ INSERT INTO Rehearsal_Holds (rehearsal_no, band_id, rehearsal_date, duration, ve
 (1, 4, '2026-10-06',  90, 4);
 
 INSERT INTO Plays_In (student_id, band_id, role) VALUES
-('34349', 1, 'Guitarist'),
-('34102', 1, 'Drummer'),
-('34288', 1, 'Bassist'),
-('34215', 2, 'Vocalist'),
-('34367', 2, 'Pianist'),
-('34120', 2, 'Saxophonist'),
-('34288', 3, 'Producer'),
-('34410', 3, 'Synth Player'),
-('34541', 4, 'Guitarist'),
-('34433', 4, 'Vocalist'),
-('34502', 4, 'Drummer');
+(@id_mete, 1, 'Guitarist'),
+(@id_deniz, 1, 'Drummer'),
+(@id_can, 1, 'Bassist'),
+(@id_zeynep, 2, 'Vocalist'),
+(@id_elif, 2, 'Pianist'),
+(@id_mert, 2, 'Saxophonist'),
+(@id_can, 3, 'Producer'),
+(@id_burak, 3, 'Synth Player'),
+(@id_metin, 4, 'Guitarist'),
+(@id_ekin, 4, 'Vocalist'),
+(@id_selin, 4, 'Drummer');
 
 INSERT INTO Performs (band_id, concert_id, program_order, set_length) VALUES
 (1, 1, 1, 30),
@@ -127,11 +138,11 @@ INSERT INTO Played (band_id, concert_id, song_id) VALUES
 (3, 4, 6);
 
 INSERT INTO Organizes (student_id, concert_id, task) VALUES
-('34349', 1, 'Sound'),
-('34541', 1, 'Ticketing'),
-('34433', 1, 'Stage'),
-('34410', 2, 'Ticketing'),
-('34502', 2, 'Promotion'),
-('34349', 3, 'Sound'),
-('34433', 3, 'Promotion'),
-('34102', 4, 'Stage');
+(@id_mete, 1, 'Sound'),
+(@id_metin, 1, 'Ticketing'),
+(@id_ekin, 1, 'Stage'),
+(@id_burak, 2, 'Ticketing'),
+(@id_selin, 2, 'Promotion'),
+(@id_mete, 3, 'Sound'),
+(@id_ekin, 3, 'Promotion'),
+(@id_deniz, 4, 'Stage');
