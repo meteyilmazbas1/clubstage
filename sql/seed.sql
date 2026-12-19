@@ -1,28 +1,24 @@
--- Sample data for ClubStage (all names/emails besides the group members are fictional).
+-- Sample data for ClubStage
 USE clubstage;
 
--- ---------------------------------------------------------------------------------------------
--- Student ids are defined ONCE, here. Every table below refers to the @id_... variables, so
--- changing a member's id only needs a change on this SET line (keep ids 5 characters: CHAR(5)).
--- Also update the same id in nosql/concert_reviews.json (MongoDB has no foreign keys);
--- `python init_db.py` prints a warning if a review still points to an id that does not exist.
--- (Variables live as long as the connection: run this whole file in one go, e.g. init_db.py.)
--- ---------------------------------------------------------------------------------------------
+-- Student ids are defined once. Every table below refers to the @id_... variables, so
+-- changing a member's id only needs a change on this set line.
+
 SET @id_mete   = '34349', @id_metin = '34541', @id_ekin  = '34433', @id_deniz = '34102',
     @id_zeynep = '34215', @id_can   = '34288', @id_elif  = '34367', @id_burak = '34410',
     @id_selin  = '34502', @id_mert  = '34120';
 
 INSERT INTO Members (student_id, name, email, department, join_date) VALUES
-(@id_mete, 'Mete Yılmazbaş',     'mete.y@example.edu',     'Computer Engineering',   '2024-10-02'),
-(@id_metin, 'Metin Caner Aydın',  'metin.a@example.edu',    'Computer Engineering',   '2024-10-02'),
-(@id_ekin, 'Ekin Yücesan',       'ekin.y@example.edu',     'Computer Engineering',   '2024-10-09'),
+(@id_mete, 'Mete Yılmazbaş',     'mete.y@example.edu',     'Computer Science and Engineering',   '2024-10-02'),
+(@id_metin, 'Metin Caner Aydın',  'metin.a@example.edu',    'Data Science and Analytics',   '2024-10-02'),
+(@id_ekin, 'Ekin Yücesan',       'ekin.y@example.edu',     'Industrial Engineering',   '2024-10-09'),
 (@id_deniz, 'Deniz Kaya',         'deniz.k@example.edu',    'Industrial Engineering', '2024-09-25'),
-(@id_zeynep, 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biology',      '2024-10-11'),
+(@id_zeynep, 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biology, Genetics and Bioengineering',      '2024-10-11'),
 (@id_can, 'Can Demir',          'can.d@example.edu',      'Electronics Engineering','2024-10-15'),
-(@id_elif, 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts',            '2024-11-03'),
+(@id_elif, 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts and Visual Communication Design',            '2024-11-03'),
 (@id_burak, 'Burak Öztürk',       'burak.o@example.edu',    'Management',             '2024-11-20'),
 (@id_selin, 'Selin Aksoy',        'selin.a@example.edu',    'Psychology',             '2025-02-10'),
-(@id_mert, 'Mert Çelik',         'mert.c@example.edu',     'Mechatronics',           '2025-02-17');
+(@id_mert, 'Mert Çelik',         'mert.c@example.edu',     'Mechatronics Engineering',           '2025-02-17');
 
 INSERT INTO Instruments (instrument_id, type, brand, purchase_year) VALUES
 (1,  'Acoustic Guitar', 'Yamaha',  2019),
@@ -41,10 +37,10 @@ INSERT INTO Instruments (instrument_id, type, brand, purchase_year) VALUES
 (14, 'Ukulele',         'Kala',    2023),
 (15, 'Mixer',           'Behringer', 2022);
 
--- Rules kept by this data (and enforced by the web app):
---   due_date >= borrow_date, return_date (if any) >= borrow_date,
---   loans of the same instrument never overlap -> at most one open loan (return_date NULL) each.
--- Mix for the demo: returned on time, returned late, active, overdue, never-lent instruments (10, 13, 14, 15).
+-- Rules kept by this data:
+--   due_date >= borrow_date, return_date >= borrow_date,
+--   loans of the same instrument never overlap -> at most one open loan each.
+-- Mix for the demo: returned on time, returned late, active, overdue, never-lent instruments.
 INSERT INTO Loans (loan_id, borrow_date, due_date, return_date, student_id, instrument_id) VALUES
 (1,  '2026-09-20', '2026-10-04', '2026-10-03', @id_deniz, 1),
 (2,  '2026-10-05', '2026-10-19', '2026-10-18', @id_zeynep, 2),
@@ -126,7 +122,6 @@ INSERT INTO Performs (band_id, concert_id, program_order, set_length) VALUES
 (4, 4, 2, 30),
 (3, 4, 3, 20);
 
--- (band_id, concert_id, song_id): every pair exists in Performs
 INSERT INTO Played (band_id, concert_id, song_id) VALUES
 (1, 1, 1), (1, 1, 5),
 (2, 1, 2), (2, 1, 4),
