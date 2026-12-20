@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Bands{% endblock %}
+
+{% macro fields(prefix) %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-name">Band name</label>
+    <input class="form-control" id="{{ prefix }}-name" name="name" required minlength="2" maxlength="40">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-genre">Genre</label>
+    <input class="form-control" id="{{ prefix }}-genre" name="genre" required minlength="2" maxlength="20" list="genreList">
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bands</h1>
+    <p class="sub">{{ bands|length }} band{{ '' if bands|length == 1 else 's' }} shown</p>
+  </div>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> New band</button>
+</div>
+
+<form class="card card-body mb-3" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small">Search band name</label>
+      <input class="form-control" name="q" value="{{ filters.q }}" placeholder="e.g. Static">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Genre</label>
+      <select class="form-select" name="genre">
+        <option value="">All genres</option>
+        {% for g in genres %}<option value="{{ g }}" {{ 'selected' if g == filters.genre }}>{{ g }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('bands.index') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Band</th><th>Genre</th><th>Members</th><th>Concerts</th><th>Rehearsals</th><th></th></tr></thead>
+    <tbody>
+    {% for b in bands %}
+      <tr>
+        <td class="text-muted">{{ b.band_id }}</td>
+        <td><a class="fw-bold text-decoration-none" href="{{ url_for('bands.detail', band_id=b.band_id) }}">{{ b.name }}</a></td>
+        <td><span class="tag-chip">{{ b.genre }}</span></td>
+        <td>{{ b.member_count }}</td>
+        <td>{{ b.concert_count }}</td>
+        <td>{{ b.rehearsal_count }}</td>
+        <td class="table-actions">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('bands.detail', band_id=b.band_id) }}"><i class="bi bi-people"></i> Line-up</a>
+          <button class="btn btn-sm btn-outline-primary btn-edit"
+                  data-action="{{ url_for('bands.edit', band_id=b.band_id) }}"
+                  data-name="{{ b.name }}" data-genre="{{ b.genre }}">
+            <i class="bi bi-pencil"></i> Edit</button>
+          <button class="btn btn-sm btn-outline-danger btn-delete"
+                  data-action="{{ url_for('bands.delete', band_id=b.band_id) }}" data-name="{{ b.name }}">
+            <i class="bi bi-trash"></i> Delete</button>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-muted p-4">No bands match your filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+<datalist id="genreList">{% for g in genres %}<option value="{{ g }}">{% endfor %}</datalist>
+
+<!-- Add -->
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{{ url_for('bands.add') }}">
+    <div class="modal-header"><h5 class="modal-title">New band</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ fields('add') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add band</button></div>
+  </form>
+</div></div>
+
+<!-- Edit -->
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" id="editForm">
+    <div class="modal-header"><h5 class="modal-title">Edit band</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ fields('edit') }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+  </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('editForm').action = btn.dataset.action;
+      document.getElementById('edit-name').value = btn.dataset.name;
+      document.getElementById('edit-genre').value = btn.dataset.genre;
+      new bootstrap.Modal(document.getElementById('editModal')).show();
+    });
+  });
+</script>
+{% endblock %}

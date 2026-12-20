@@ -66,9 +66,7 @@ missing member or concert).
 |---|---|
 | Mete Yılmazbaş | Application skeleton ; Concerts page ; Venues page ; Concert Reviews page (MongoDB CRUD, filters by concert / rating / tag / text) |
 | Metin Caner Aydın | MySQL init scripts (`sql/schema.sql` CHECK constraints, `sql/seed.sql` instruments & loans); Instruments & Loans page (MySQL CRUD on both tables: availability / overdue status, filters by type-brand / status / member / instrument, "mark returned", date validation, one-loan-at-a-time rule, safe instrument delete) |
-| Ekin Yücesan | MongoDB seed script; Members page (MySQL CRUD); Bands page (MySQL CRUD incl. band roles) |
-
-(Update this table to match what each person actually implemented.)
+| Ekin Yücesan | MongoDB seed script; Members page (MySQL CRUD: search by name / e-mail / ID, filters by department and join date, e-mail / date validation, ID locked after creation, delete refused with an explanation while the member still has loans, band roles, organizer tasks or MongoDB reviews); Bands page (MySQL CRUD on Bands with search / genre filter, plus a line-up page that adds, re-roles and removes members in `Plays_In`; delete refused while the band is on a concert programme) |
 
 ## 5. Validation and error handling
 Server-side checks on every form (required fields, lengths, dates, ranges, existing ids) plus HTML5

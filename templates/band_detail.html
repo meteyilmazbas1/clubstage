@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ band.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small text-decoration-none" href="{{ url_for('bands.index') }}"><i class="bi bi-arrow-left"></i> All bands</a>
+    <h1>{{ band.name }} <span class="tag-chip fs-6 align-middle">{{ band.genre }}</span></h1>
+    <p class="sub">{{ lineup|length }} member{{ '' if lineup|length == 1 else 's' }} in the line-up</p>
+  </div>
+  <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#bandModal"><i class="bi bi-pencil"></i> Edit band</button>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>ID</th><th>Member</th><th>Department</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+        {% for m in lineup %}
+          <tr>
+            <td class="text-muted">{{ m.student_id }}</td>
+            <td><strong>{{ m.name }}</strong></td>
+            <td>{{ m.department }}</td>
+            <td><span class="tag-chip">{{ m.role }}</span></td>
+            <td class="table-actions">
+              <button class="btn btn-sm btn-outline-primary btn-role"
+                      data-action="{{ url_for('bands.edit_member', band_id=band.band_id, student_id=m.student_id) }}"
+                      data-name="{{ m.name }}" data-role="{{ m.role }}"><i class="bi bi-pencil"></i> Role</button>
+              <button class="btn btn-sm btn-outline-danger btn-delete"
+                      data-action="{{ url_for('bands.delete_member', band_id=band.band_id, student_id=m.student_id) }}"
+                      data-name="{{ m.name }} (from this band)"><i class="bi bi-person-dash"></i> Remove</button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted p-4">This band has no members yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <form class="card card-body mb-3" method="post" action="{{ url_for('bands.add_member', band_id=band.band_id) }}">
+      <h6 class="mb-3"><i class="bi bi-person-plus"></i> Add member</h6>
+      <div class="mb-2">
+        <label class="form-label small" for="new-member">Member</label>
+        <select class="form-select" id="new-member" name="student_id" required>
+          <option value="">Choose…</option>
+          {% for m in available %}<option value="{{ m.student_id }}">{{ m.name }} ({{ m.student_id }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small" for="new-role">Role</label>
+        <input class="form-control" id="new-role" name="role" required minlength="2" maxlength="20" list="roleList" placeholder="e.g. Guitarist">
+      </div>
+      <button class="btn btn-primary" {{ 'disabled' if not available }}>Add to band</button>
+    </form>
+
+    <div class="card card-body">
+      <h6 class="mb-2"><i class="bi bi-calendar-event"></i> Concerts</h6>
+      {% for c in concerts %}
+        <div class="small mb-1"><strong>{{ c.name }}</strong> <span class="text-muted">· {{ c.concert_date }} · slot {{ c.program_order }}</span></div>
+      {% else %}
+        <div class="small text-muted">Not on any concert programme yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<datalist id="roleList">{% for r in roles %}<option value="{{ r }}">{% endfor %}</datalist>
+
+<!-- Edit band -->
+<div class="modal fade" id="bandModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{{ url_for('bands.edit', band_id=band.band_id) }}">
+    <input type="hidden" name="next" value="detail">
+    <div class="modal-header"><h5 class="modal-title">Edit band</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label" for="b-name">Band name</label>
+        <input class="form-control" id="b-name" name="name" required minlength="2" maxlength="40" value="{{ band.name }}"></div>
+      <div class="mb-3"><label class="form-label" for="b-genre">Genre</label>
+        <input class="form-control" id="b-genre" name="genre" required minlength="2" maxlength="20" value="{{ band.genre }}"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+  </form>
+</div></div>
+
+<!-- Change role -->
+<div class="modal fade" id="roleModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" id="roleForm">
+    <div class="modal-header"><h5 class="modal-title">Change role of <span id="roleName"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <label class="form-label" for="edit-role">Role</label>
+      <input class="form-control" id="edit-role" name="role" required minlength="2" maxlength="20" list="roleList">
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save role</button></div>
+  </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.btn-role').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('roleForm').action = btn.dataset.action;
+      document.getElementById('roleName').textContent = btn.dataset.name;
+      document.getElementById('edit-role').value = btn.dataset.role;
+      new bootstrap.Modal(document.getElementById('roleModal')).show();
+    });
+  });
+</script>
+{% endblock %}

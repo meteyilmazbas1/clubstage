@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+
+{% macro fields(prefix, creating) %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-student_id">Student ID</label>
+    {% if creating %}
+    <input class="form-control" id="{{ prefix }}-student_id" name="student_id" required
+           pattern="\d{5}" maxlength="5" inputmode="numeric" placeholder="5 digits, e.g. 34349">
+    {% else %}
+    <input class="form-control" id="{{ prefix }}-student_id" disabled>
+    <div class="form-text">The student ID cannot be changed (loans, bands and reviews refer to it).</div>
+    {% endif %}
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-name">Full name</label>
+    <input class="form-control" id="{{ prefix }}-name" name="name" required minlength="2" maxlength="40">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="{{ prefix }}-email">E-mail</label>
+    <input class="form-control" type="email" id="{{ prefix }}-email" name="email" required maxlength="60">
+  </div>
+  <div class="row g-3">
+    <div class="col-md-7">
+      <label class="form-label" for="{{ prefix }}-department">Department</label>
+      <input class="form-control" id="{{ prefix }}-department" name="department" required minlength="2"
+             maxlength="40" list="departmentList">
+    </div>
+    <div class="col-md-5">
+      <label class="form-label" for="{{ prefix }}-join_date">Join date</label>
+      <input class="form-control" type="date" id="{{ prefix }}-join_date" name="join_date" required
+             min="2000-01-01">
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Members</h1>
+    <p class="sub">{{ members|length }} member{{ '' if members|length == 1 else 's' }} shown</p>
+  </div>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> New member</button>
+</div>
+
+<form class="card card-body mb-3" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small">Search name, e-mail or ID</label>
+      <input class="form-control" name="q" value="{{ filters.q }}" placeholder="e.g. Deniz">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Department</label>
+      <select class="form-select" name="department">
+        <option value="">All departments</option>
+        {% for d in departments %}<option value="{{ d }}" {{ 'selected' if d == filters.department }}>{{ d }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Joined from</label>
+      <input class="form-control" type="date" name="joined_from" value="{{ filters.joined_from }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Joined until</label>
+      <input class="form-control" type="date" name="joined_to" value="{{ filters.joined_to }}">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('members.index') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Name</th><th>E-mail</th><th>Department</th><th>Joined</th><th>Bands</th><th>Loans</th><th></th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td class="text-muted">{{ m.student_id }}</td>
+        <td><strong>{{ m.name }}</strong></td>
+        <td>{{ m.email }}</td>
+        <td>{{ m.department }}</td>
+        <td>{{ m.join_date }}</td>
+        <td>{% if m.bands %}{% for b in m.bands.split(', ') %}<span class="tag-chip">{{ b }}</span>{% endfor %}{% else %}<span class="text-muted">–</span>{% endif %}</td>
+        <td>{{ m.loan_count }}</td>
+        <td class="table-actions">
+          <button class="btn btn-sm btn-outline-primary btn-edit"
+                  data-action="{{ url_for('members.edit', student_id=m.student_id) }}"
+                  data-student_id="{{ m.student_id }}" data-name="{{ m.name }}" data-email="{{ m.email }}"
+                  data-department="{{ m.department }}" data-join_date="{{ m.join_date }}">
+            <i class="bi bi-pencil"></i> Edit</button>
+          <button class="btn btn-sm btn-outline-danger btn-delete"
+                  data-action="{{ url_for('members.delete', student_id=m.student_id) }}" data-name="{{ m.name }}">
+            <i class="bi bi-trash"></i> Delete</button>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-muted p-4">No members match your filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+<datalist id="departmentList">{% for d in departments %}<option value="{{ d }}">{% endfor %}</datalist>
+
+<!-- Add -->
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{{ url_for('members.add') }}">
+    <div class="modal-header"><h5 class="modal-title">New member</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ fields('add', true) }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Add member</button></div>
+  </form>
+</div></div>
+
+<!-- Edit -->
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" id="editForm">
+    <div class="modal-header"><h5 class="modal-title">Edit member</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">{{ fields('edit', false) }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+  </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('editForm').action = btn.dataset.action;
+      ['student_id', 'name', 'email', 'department', 'join_date'].forEach(f => {
+        document.getElementById('edit-' + f).value = btn.dataset[f];
+      });
+      new bootstrap.Modal(document.getElementById('editModal')).show();
+    });
+  });
+</script>
+{% endblock %}
