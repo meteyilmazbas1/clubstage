@@ -13,9 +13,9 @@ INSERT INTO Members (student_id, name, email, department, join_date) VALUES
 (@id_metin, 'Metin Caner Aydın',  'metin.a@example.edu',    'Data Science and Analytics',   '2024-10-02'),
 (@id_ekin, 'Ekin Yücesan',       'ekin.y@example.edu',     'Industrial Engineering',   '2024-10-09'),
 (@id_deniz, 'Deniz Kaya',         'deniz.k@example.edu',    'Industrial Engineering', '2024-09-25'),
-(@id_zeynep, 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biology, Genetics and Bioengineering',      '2024-10-11'),
+(@id_zeynep, 'Zeynep Arslan',      'zeynep.a@example.edu',   'Molecular Biol., Genetics & Bioeng.',      '2024-10-11'),
 (@id_can, 'Can Demir',          'can.d@example.edu',      'Electronics Engineering','2024-10-15'),
-(@id_elif, 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts and Visual Communication Design',            '2024-11-03'),
+(@id_elif, 'Elif Şahin',         'elif.s@example.edu',     'Visual Arts & Visual Comm. Design',            '2024-11-03'),
 (@id_burak, 'Burak Öztürk',       'burak.o@example.edu',    'Management',             '2024-11-20'),
 (@id_selin, 'Selin Aksoy',        'selin.a@example.edu',    'Psychology',             '2025-02-10'),
 (@id_mert, 'Mert Çelik',         'mert.c@example.edu',     'Mechatronics Engineering',           '2025-02-17');
