@@ -69,6 +69,42 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+  // Browser validation tooltips follow the browser language (e.g. Turkish).
+  // Replace them with English messages so the whole interface is consistent.
+  document.addEventListener('invalid', e => {
+    const el = e.target, v = el.validity;
+    el.setCustomValidity('');                      // re-evaluate the built-in checks first
+    let msg = '';
+    if (v.valueMissing) {
+      msg = el.tagName === 'SELECT' ? 'Please select an item in the list.'
+          : el.type === 'checkbox' ? 'Please check this box if you want to proceed.'
+          : 'Please fill out this field.';
+    } else if (v.typeMismatch) {
+      msg = el.type === 'email' ? 'Please enter a valid e-mail address.' : 'Please enter a valid value.';
+    } else if (v.patternMismatch) {
+      msg = el.title ? 'Please match the requested format: ' + el.title + '.' : 'Please match the requested format.';
+    } else if (v.tooShort) {
+      msg = 'Please lengthen this text to ' + el.minLength + ' characters or more (you are currently using '
+          + el.value.length + ' character' + (el.value.length === 1 ? '' : 's') + ').';
+    } else if (v.tooLong) {
+      msg = 'Please shorten this text to ' + el.maxLength + ' characters or fewer.';
+    } else if (v.rangeUnderflow) {
+      msg = 'Value must be greater than or equal to ' + el.min + '.';
+    } else if (v.rangeOverflow) {
+      msg = 'Value must be less than or equal to ' + el.max + '.';
+    } else if (v.stepMismatch) {
+      msg = 'Please enter a valid value.';
+    } else if (v.badInput) {
+      msg = 'Please enter a valid value.';
+    }
+    if (msg) el.setCustomValidity(msg);
+  }, true);
+  // Clear the custom message as soon as the user changes the field.
+  ['input', 'change'].forEach(evt => document.addEventListener(evt, e => {
+    if (e.target.setCustomValidity) e.target.setCustomValidity('');
+  }, true));
+</script>
+<script>
   // Any button with class .btn-delete (data-action, data-name) opens the confirmation dialog.
   document.querySelectorAll('.btn-delete').forEach(btn => {
     btn.addEventListener('click', () => {

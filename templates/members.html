@@ -6,7 +6,7 @@
     <label class="form-label" for="{{ prefix }}-student_id">Student ID</label>
     {% if creating %}
     <input class="form-control" id="{{ prefix }}-student_id" name="student_id" required
-           pattern="\d{5}" maxlength="5" inputmode="numeric" placeholder="5 digits, e.g. 34349">
+           pattern="\d{5}" title="exactly 5 digits, e.g. 34349" maxlength="5" inputmode="numeric" placeholder="5 digits, e.g. 34349">
     {% else %}
     <input class="form-control" id="{{ prefix }}-student_id" disabled>
     <div class="form-text">The student ID cannot be changed (loans, bands and reviews refer to it).</div>
