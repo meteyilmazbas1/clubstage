@@ -73,3 +73,20 @@ Server-side checks on every form (required fields, lengths, dates, ranges, exist
 checks in the browser. Success/error messages are shown as flash alerts, every delete asks for
 confirmation, and database errors (e.g. deleting a venue that still has concerts) become readable
 messages instead of crashes.
+
+## 6. Testing and verification (MongoDB component)
+
+Screenshots in `Screenshots/`. Each test is shown in the web interface and, where the data changes,
+also in MongoDB Compass on the real `clubstage.concert_reviews` collection.
+
+| Test | Expected result | Screenshots |
+|---|---|---|
+| Insert a new record | The review is stored in MongoDB and displayed in the interface | `01_insert_form.png`, `02_insert_result.png` (15 reviews), `03_insert_mongodb.png` |
+| Retrieve records | Existing reviews are displayed correctly | `02_insert_result.png`, `03_insert_mongodb.png` (15 documents) |
+| Search and filter | Only reviews matching the condition are shown | `04_filter_form.png` (min. rating 4+), `05_filter_result.png` (12 of 15 reviews) |
+| Update a record | The change is reflected in the interface and in MongoDB | `06_update_before.png` (5 stars), `07_update_form.png`, `08_update_result.png` (4 stars, "edited"), `09_update_mongodb.png` (`rating: 4` + new `updated_at`) |
+| Delete a record | Confirmation is asked, then the document is removed from MongoDB | `10_delete_confirm.png`, `11_delete_result.png` ("Review was deleted", one review fewer), `12_delete_mongodb.png` (searching the deleted `_id` in Compass returns no results) |
+| Submit invalid input | An appropriate error message is displayed | `13_invalid_short_comment.png` (comment shorter than 5 characters, browser check), `14_invalid_tags_form.png` + `15_invalid_tags_error.png` (6 tags, server-side check) |
+
+The same patterns (filters, confirmation before delete, validation messages, foreign-key errors) are used on the
+MySQL pages: Concerts, Venues, Instruments & Loans, Members and Bands.
